@@ -157,7 +157,7 @@ class _HomePageState extends State<HomePage> {
                 children: const [
                   SizedBox(height: 20),
                   Text(
-                    "Halo Petani! 🌱",
+                    "Halo Users! 🌱",
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,

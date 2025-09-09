@@ -28,6 +28,17 @@ class AuthProvider extends ChangeNotifier {
     return false;
   }
 
+  Future<bool> updateProfile(String name, String email) async {
+    if (_user == null) return false;
+    final result = await _authService.updateProfile(_user!.id, name, email);
+    if (result != null) {
+      _user = result;
+      notifyListeners();
+      return true;
+    }
+    return false;
+  }
+
   void logout() {
     _user = null;
     notifyListeners();

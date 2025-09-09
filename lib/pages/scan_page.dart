@@ -37,8 +37,7 @@ class _ScanPageState extends State<ScanPage> {
     });
 
     final detectService = DetectService();
-    // NOTE: userId sebaiknya diambil dari login (shared preferences / provider)
-    final userId = "dummyUser123";
+    final userId = "dummyUser123"; // TODO: ambil dari auth
 
     final data = await detectService.detectDisease(
       fruit: _selectedFruit!,
@@ -50,6 +49,113 @@ class _ScanPageState extends State<ScanPage> {
       _isLoading = false;
       _result = data;
     });
+  }
+
+  Widget _buildResultCard() {
+    if (_result == null) return const SizedBox();
+
+    final result = _result!['result'] ?? {};
+    final isSehat =
+        result['Deteksi'] == null; // kalau tidak ada "Deteksi" berarti sehat
+
+    return Card(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      elevation: 4,
+      margin: const EdgeInsets.symmetric(vertical: 16),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: isSehat
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: const [
+                      Icon(Icons.check_circle, color: Colors.green, size: 28),
+                      SizedBox(width: 8),
+                      Text(
+                        "Buah Sehat 🍃",
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.green,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  if (result['Vitamin'] != null)
+                    Text(
+                      result['Vitamin'],
+                      style: const TextStyle(fontSize: 16),
+                    ),
+                  const SizedBox(height: 8),
+                  if (result['Manfaat'] != null)
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          "Manfaat:",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        ...(result['Manfaat'] as List)
+                            .map(
+                              (m) => Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 2,
+                                ),
+                                child: Text("• $m"),
+                              ),
+                            )
+                            .toList(),
+                      ],
+                    ),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: const [
+                      Icon(
+                        Icons.warning_amber_rounded,
+                        color: Colors.red,
+                        size: 28,
+                      ),
+                      SizedBox(width: 8),
+                      Text(
+                        "Buah Terinfeksi ❗",
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.red,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  if (result['Deteksi'] != null)
+                    Text(
+                      "Penyakit: ${result['Deteksi']}",
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  if (result['Penyebab'] != null)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Text("Penyebab: ${result['Penyebab']}"),
+                    ),
+                  if (result['Solusi'] != null)
+                    Text("Solusi: ${result['Solusi']}"),
+                ],
+              ),
+      ),
+    );
   }
 
   @override
@@ -139,38 +245,8 @@ class _ScanPageState extends State<ScanPage> {
               ),
             ],
 
-            const SizedBox(height: 20),
-
             // Hasil Deteksi
-            if (_result != null) ...[
-              const Divider(thickness: 1),
-              Text(
-                "Hasil Deteksi: ${_result!['status']}",
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 10),
-              if (_result!['result'] != null)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (_result!['result']['Deteksi'] != null)
-                      Text("Penyakit: ${_result!['result']['Deteksi']}"),
-                    if (_result!['result']['Penyebab'] != null)
-                      Text("Penyebab: ${_result!['result']['Penyebab']}"),
-                    if (_result!['result']['Solusi'] != null)
-                      Text("Solusi: ${_result!['result']['Solusi']}"),
-                    if (_result!['result']['Vitamin'] != null)
-                      Text("Vitamin: ${_result!['result']['Vitamin']}"),
-                    if (_result!['result']['Manfaat'] != null)
-                      ...(_result!['result']['Manfaat'] as List)
-                          .map((m) => Text("• $m"))
-                          .toList(),
-                  ],
-                ),
-            ],
+            if (_result != null) _buildResultCard(),
           ],
         ),
       ),
